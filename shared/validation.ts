@@ -24,7 +24,6 @@ export const SHIPPING_FIELDS: ReadonlyArray<{ key: keyof ShippingDetails; label:
 ];
 
 const NAME_PATTERN = /^(?=.*\p{L})[\p{L}\p{M} '’.-]+$/u;
-const CITY_PATTERN = /^(?=.*\p{L})[\p{L}\p{M}\d '’.-]+$/u;
 const STREET_PATTERN = /^(?=.*\p{L})[\p{L}\p{M}\d '’.,/-]+$/u;
 const EMAIL_PATTERN = /^[^\s@]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
 const POSTAL_PATTERN = /^\d{3} ?\d{2}$/;
@@ -39,7 +38,7 @@ const FORMAT_RULES: Record<keyof ShippingDetails, { pattern: RegExp; error: stri
   name: { pattern: NAME_PATTERN, error: NAME_ERROR },
   email: { pattern: EMAIL_PATTERN, error: EMAIL_ERROR },
   street: { pattern: STREET_PATTERN, error: STREET_ERROR },
-  city: { pattern: CITY_PATTERN, error: CITY_ERROR },
+  city: { pattern: NAME_PATTERN, error: CITY_ERROR },
   postal: { pattern: POSTAL_PATTERN, error: POSTAL_ERROR },
 };
 
