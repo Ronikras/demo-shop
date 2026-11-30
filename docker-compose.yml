@@ -1,0 +1,32 @@
+# Two independent instances built from git refs (branches, tags or commits):
+#   APP_REF_A=main APP_REF_B=some-branch docker compose up --build
+# Single instance built from the local folder:
+#   docker compose up --build local
+services:
+  app-a:
+    build:
+      context: https://github.com/Ronikras/demo-shop.git#${APP_REF_A:-main}
+    environment:
+      PORT: "3000"
+      ENABLE_TEST_RESET: "1"
+    ports:
+      - "3000:3000"
+
+  app-b:
+    build:
+      context: https://github.com/Ronikras/demo-shop.git#${APP_REF_B:-main}
+    environment:
+      PORT: "3001"
+      ENABLE_TEST_RESET: "1"
+    ports:
+      - "3001:3001"
+
+  local:
+    profiles: ["local"]
+    build:
+      context: .
+    environment:
+      PORT: ${PORT:-3000}
+      ENABLE_TEST_RESET: ${ENABLE_TEST_RESET:-0}
+    ports:
+      - "${PORT:-3000}:${PORT:-3000}"
