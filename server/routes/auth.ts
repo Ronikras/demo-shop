@@ -24,8 +24,9 @@ export function authRoutes(store: Store, sessions: Sessions): Router {
     res.status(204).end();
   });
 
-  router.get('/me', sessions.requireUser(), (_req, res) => {
-    res.json({ email: res.locals.email });
+  router.get('/session', (req, res) => {
+    const email = sessions.userOf(req);
+    res.json({ user: email ? { email } : null });
   });
 
   return router;
