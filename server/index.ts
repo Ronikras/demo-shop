@@ -1,16 +1,17 @@
+import { extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
 import { createApp } from './app.js';
-import { Store } from './store.js';
+import { logStartup, readConfig } from './config.js';
 
-const port = Number(process.env.PORT ?? 3000);
-const enableTestReset = process.env.ENABLE_TEST_RESET === '1';
+const config = readConfig();
+const app = createApp(config.app);
+const clientDir = fileURLToPath(new URL('../client', import.meta.url));
 
-const app = createApp({
-  store: new Store(),
-  session: { cookieName: `demo_shop_sid_${port}` },
-  enableTestReset,
+app.use(express.static(clientDir, { index: false }));
+app.use((req, res, next) => {
+  if ((req.method !== 'GET' && req.method !== 'HEAD') || extname(req.path) !== '') return next();
+  res.sendFile('index.html', { root: clientDir });
 });
 
-app.listen(port, () => {
-  console.log(`Demo Shop listening on http://localhost:${port}`);
-  if (enableTestReset) console.log('Test reset endpoint enabled: POST /api/test/reset');
-});
+app.listen(config.port, () => logStartup(config));
