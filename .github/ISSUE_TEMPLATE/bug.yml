@@ -1,0 +1,46 @@
+name: Bug report
+description: Report a defect in Demo Shop
+labels:
+  - bug
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps, starting from a known state.
+      placeholder: |
+        1. Log in as alice@demo.shop
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Affected version
+      placeholder: e.g. 1.0
+    validations:
+      required: true
+  - type: textarea
+    id: preconditions
+    attributes:
+      label: Preconditions / test data
+    validations:
+      required: false
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Environment: browser, OS, screen size"
+    validations:
+      required: false
