@@ -1,16 +1,12 @@
 name: Bug report
-description: Report a defect in Demo Shop
-labels:
-  - bug
+description: Report something that does not work as expected
+labels: ["bug"]
 body:
   - type: textarea
     id: steps
     attributes:
       label: Steps to reproduce
-      description: Numbered steps, starting from a known state.
-      placeholder: |
-        1. Log in as alice@demo.shop
-        2. ...
+      placeholder: "1. …\n2. …"
     validations:
       required: true
   - type: textarea
@@ -25,22 +21,32 @@ body:
       label: Actual result
     validations:
       required: true
-  - type: input
-    id: version
+  - type: dropdown
+    id: versions
     attributes:
-      label: Affected version
-      placeholder: e.g. 1.0
+      label: Affected versions
+      description: Select every version in which you saw the problem.
+      multiple: true
+      options:
+        - "1.1"
+        - "1.2"
+        - "1.3"
+        - "1.4"
+        - "1.5"
+        - "2.0"
     validations:
       required: true
   - type: textarea
     id: preconditions
     attributes:
-      label: Preconditions / test data
+      label: Preconditions and test data
+      description: e.g. which user is logged in, what is in the cart
     validations:
       required: false
-  - type: textarea
+  - type: input
     id: environment
     attributes:
-      label: "Environment: browser, OS, screen size"
+      label: Environment
+      placeholder: Chrome 131, macOS 15, 1440×900
     validations:
       required: false
