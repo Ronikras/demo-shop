@@ -34,31 +34,21 @@ export const STREET_ERROR = 'Enter a valid street, e.g. Main Street 5';
 export const CITY_ERROR = 'Enter a valid city';
 export const POSTAL_ERROR = 'Enter a valid postal code, e.g. 16000 or 160 00';
 
-const FORMAT_RULES: Record<keyof ShippingDetails, { pattern: RegExp; error: string }> = {
-  name: { pattern: NAME_PATTERN, error: NAME_ERROR },
-  email: { pattern: EMAIL_PATTERN, error: EMAIL_ERROR },
-  street: { pattern: STREET_PATTERN, error: STREET_ERROR },
-  city: { pattern: NAME_PATTERN, error: CITY_ERROR },
-  postal: { pattern: POSTAL_PATTERN, error: POSTAL_ERROR },
-};
-
 export function normalizeShipping(input: unknown): ShippingDetails {
   const source = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>;
   const read = (key: keyof ShippingDetails) => (typeof source[key] === 'string' ? (source[key] as string).trim() : '');
   return { name: read('name'), email: read('email'), street: read('street'), city: read('city'), postal: read('postal') };
 }
 
-function fieldError(key: keyof ShippingDetails, label: string, value: string): string | undefined {
-  if (value === '') return `${label} is required`;
-  const rule = FORMAT_RULES[key];
-  return rule.pattern.test(value) ? undefined : rule.error;
-}
-
 export function validateShipping(details: ShippingDetails): ShippingErrors {
   const errors: ShippingErrors = {};
   for (const { key, label } of SHIPPING_FIELDS) {
-    const error = fieldError(key, label, details[key]);
-    if (error) errors[key] = error;
+    if (details[key] === '') errors[key] = `${label} is required`;
   }
+  if (!errors.name && !NAME_PATTERN.test(details.name)) errors.name = NAME_ERROR;
+  if (!errors.email && !EMAIL_PATTERN.test(details.email)) errors.email = EMAIL_ERROR;
+  if (!errors.street && !STREET_PATTERN.test(details.street)) errors.street = STREET_ERROR;
+  if (!errors.city && !NAME_PATTERN.test(details.city)) errors.city = CITY_ERROR;
+  if (!errors.postal && !POSTAL_PATTERN.test(details.postal)) errors.city = POSTAL_ERROR;
   return errors;
 }
