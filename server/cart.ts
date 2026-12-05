@@ -24,15 +24,14 @@ export function setQuantity(cart: CartState, productId: number, quantity: unknow
 
 export function removeItem(cart: CartState, productId: number): void {
   cart.items.delete(productId);
-  if (cart.items.size === 0) cart.discountCode = null;
+  if (cart.items.size === 0) cart.discountCodes = [];
 }
 
 export function applyDiscount(cart: CartState, rawCode: unknown): void {
   const code = typeof rawCode === 'string' ? rawCode.trim().toUpperCase() : '';
   if (!(code in DISCOUNT_CODES)) throw new HttpError(400, INVALID_CODE);
-  if (cart.discountCode !== null) throw new HttpError(409, CODE_ALREADY_APPLIED);
   if (cart.items.size === 0) throw new HttpError(400, 'Your cart is empty');
-  cart.discountCode = code;
+  cart.discountCodes.push(code);
 }
 
 function cartLines(cart: CartState, products: readonly Product[]): CartLine[] {
@@ -51,10 +50,10 @@ function cartLines(cart: CartState, products: readonly Product[]): CartLine[] {
   return lines;
 }
 
-function totals(lines: CartLine[], discountCode: string | null): Totals {
+function totals(lines: CartLine[], discountCodes: string[]): Totals {
   const subtotalCents = lines.reduce((sum, line) => sum + line.lineTotalCents, 0);
-  const percent = discountCode ? DISCOUNT_CODES[discountCode] : undefined;
-  const discount = discountCode && percent !== undefined ? { code: discountCode, percent } : null;
+  const percent = discountCodes.reduce((sum, code) => sum + (DISCOUNT_CODES[code] ?? 0), 0);
+  const discount = discountCodes.length > 0 ? { code: discountCodes.join(', '), percent } : null;
   const discountCents = discount ? percentOf(subtotalCents, discount.percent) : 0;
   return { subtotalCents, discount, discountCents, totalCents: subtotalCents - discountCents };
 }
@@ -62,5 +61,5 @@ function totals(lines: CartLine[], discountCode: string | null): Totals {
 export function cartView(cart: CartState, products: readonly Product[]): Cart {
   const items = cartLines(cart, products);
   const itemCount = items.reduce((sum, line) => sum + line.quantity, 0);
-  return { items, itemCount, ...totals(items, cart.discountCode) };
+  return { items, itemCount, ...totals(items, cart.discountCodes) };
 }

@@ -3,7 +3,7 @@ import { FIRST_ORDER_NUMBER, SEED_PRODUCTS, SEED_USERS } from './seed.js';
 
 export interface CartState {
   items: Map<number, number>;
-  discountCode: string | null;
+  discountCodes: string[];
 }
 
 interface StoredOrder extends Order {
@@ -48,7 +48,7 @@ export class Store {
   cartFor(email: string): CartState {
     let cart = this.carts.get(email);
     if (!cart) {
-      cart = { items: new Map(), discountCode: null };
+      cart = { items: new Map(), discountCodes: [] };
       this.carts.set(email, cart);
     }
     return cart;
