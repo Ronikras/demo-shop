@@ -109,10 +109,6 @@ curl -X POST http://localhost:3000/api/test/reset
 | POST | `/api/orders` | `{ name, email, street, city, postal }`, places the order |
 | GET | `/api/orders/:number` | An order of the current user |
 
-## Branches
-
-`main` is the current release; other versions live in separate branches.
-
 ## Versions
 
 Each version is a branch of this repository.
