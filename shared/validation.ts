@@ -25,7 +25,7 @@ export const SHIPPING_FIELDS: ReadonlyArray<{ key: keyof ShippingDetails; label:
 
 const NAME_PATTERN = /^(?=.*\p{L})[\p{L}\p{M} '’.-]+$/u;
 const STREET_PATTERN = /^(?=.*\p{L})[\p{L}\p{M}\d '’.,/-]+$/u;
-const EMAIL_PATTERN = /^[^\s@]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
 const POSTAL_PATTERN = /^\d{3} ?\d{2}$/;
 
 export const NAME_ERROR = 'Enter a valid full name';
