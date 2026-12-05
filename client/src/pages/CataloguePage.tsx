@@ -8,7 +8,8 @@ import {
   parseCatalogueQuery,
   type CatalogueQuery,
 } from '../../../shared/catalogue.js';
-import type { Product } from '../../../shared/types.js';
+import { formatCents } from '../../../shared/money.js';
+import type { Product, SortOrder } from '../../../shared/types.js';
 import { ApiRequestError, api } from '../api.js';
 import { ProductCard } from '../components/ProductCard.js';
 import { useShop } from '../ShopContext.js';
@@ -26,6 +27,11 @@ function countLabel(count: number): string {
   return `${count} ${count === 1 ? 'product' : 'products'}`;
 }
 
+function sortByPrice(products: Product[], sort: SortOrder): Product[] {
+  const price = (product: Product) => formatCents(product.priceCents);
+  return products.sort((a, b) => (sort === 'price-desc' ? price(b).localeCompare(price(a)) : price(a).localeCompare(price(b))));
+}
+
 export function CataloguePage() {
   usePageTitle('Catalogue');
   const { setCart, setCatalogueSearch } = useShop();
@@ -33,7 +39,7 @@ export function CataloguePage() {
   const [products, setProducts] = useState<Product[] | null>(null);
   const [errors, setErrors] = useState<Record<number, string>>({});
   const query = parseCatalogueQuery((key) => searchParams.get(key));
-  const visible = products ? filterProducts(products, query) : [];
+  const visible = products ? sortByPrice(filterProducts(products, query), query.sort) : [];
   const searchString = searchParams.toString();
 
   useEffect(() => {
