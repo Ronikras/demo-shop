@@ -50,7 +50,7 @@ export class Sessions {
     return (req: Request, res: Response, next: NextFunction) => {
       const email = this.userOf(req);
       if (!email) return next(new HttpError(401, 'Not logged in'));
-      res.locals.email = email;
+      res.locals.user = email;
       next();
     };
   }
