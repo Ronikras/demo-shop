@@ -60,7 +60,7 @@ export function ShippingForm({ onSubmit }: ShippingFormProps) {
       ))}
       <div className="actions">
         <button className="btn" type="submit">Place order</button>
-        <Link className="lnk" to="/cart">Return to cart</Link>
+        <Link className="lnk" to="/catalogue">Return to cart</Link>
       </div>
     </form>
   );
