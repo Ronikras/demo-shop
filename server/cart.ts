@@ -18,8 +18,7 @@ export function addItem(cart: CartState, product: Product): void {
 export function setQuantity(cart: CartState, productId: number, quantity: unknown): void {
   if (!cart.items.has(productId)) throw new HttpError(404, 'Item is not in the cart');
   if (!isValidQuantity(quantity)) throw new HttpError(400, QUANTITY_ERROR);
-  if (quantity === 0) removeItem(cart, productId);
-  else cart.items.set(productId, quantity);
+  cart.items.set(productId, quantity);
 }
 
 export function removeItem(cart: CartState, productId: number): void {

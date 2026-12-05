@@ -40,7 +40,7 @@ export function CartRow({ line, onCartChange }: CartRowProps) {
       return;
     }
     setError(null);
-    send(() => (quantity === 0 ? api.removeItem(line.productId) : api.setQuantity(line.productId, quantity)));
+    send(() => api.setQuantity(line.productId, quantity));
   };
 
   return (
