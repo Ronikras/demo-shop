@@ -7,9 +7,10 @@ import { ApiRequestError, api } from '../api.js';
 interface CartRowProps {
   line: CartLine;
   onCartChange: (cart: Cart) => void;
+  onRemove: (cart: Cart) => void;
 }
 
-export function CartRow({ line, onCartChange }: CartRowProps) {
+export function CartRow({ line, onCartChange, onRemove }: CartRowProps) {
   const [draft, setDraft] = useState(String(line.quantity));
   const [error, setError] = useState<string | null>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -17,11 +18,11 @@ export function CartRow({ line, onCartChange }: CartRowProps) {
   const inputId = `qty-${line.productId}`;
   const errorId = `qty-err-${line.productId}`;
 
-  const send = (request: () => Promise<Cart>) => {
+  const send = (request: () => Promise<Cart>, apply = onCartChange) => {
     const token = ++latest.current;
     queue.current = queue.current.then(async () => {
       try {
-        onCartChange(await request());
+        apply(await request());
         if (token === latest.current) setError(null);
       } catch (err) {
         if (token === latest.current) {
@@ -57,7 +58,7 @@ export function CartRow({ line, onCartChange }: CartRowProps) {
       <td className="num" data-testid="line-total">{formatCents(line.lineTotalCents)}</td>
       <td>
         <button className="btn btn-sec" type="button" aria-label={`Remove ${line.name}`}
-          onClick={() => send(() => api.removeItem(line.productId))}>
+          onClick={() => send(() => api.removeItem(line.productId), onRemove)}>
           Remove
         </button>
       </td>
