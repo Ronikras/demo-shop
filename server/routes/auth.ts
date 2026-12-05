@@ -13,14 +13,14 @@ export function authRoutes(store: Store, sessions: Sessions): Router {
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     const user = store.checkCredentials(email, password);
     if (!user) throw new HttpError(401, INVALID_CREDENTIALS);
-    sessions.start(res, user);
+    sessions.start(req, res, user);
     res.json({ email: user });
   });
 
   router.post('/logout', (req, res) => {
     const email = sessions.userOf(req);
     if (email) store.clearCart(email);
-    sessions.end(req, res);
+    sessions.end(req);
     res.status(204).end();
   });
 
