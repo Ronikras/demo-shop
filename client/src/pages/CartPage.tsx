@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import type { Cart } from '../../../shared/types.js';
 import { api } from '../api.js';
 import { CartRow } from '../components/CartRow.js';
 import { DiscountForm } from '../components/DiscountForm.js';
@@ -9,12 +10,21 @@ import { usePageTitle } from '../usePageTitle.js';
 
 export function CartPage() {
   usePageTitle('Cart');
-  const { cart, setCart, catalogueSearch } = useShop();
+  const { cart: sharedCart, setCart: setSharedCart, catalogueSearch } = useShop();
+  const [cart, setCart] = useState(sharedCart);
   const navigate = useNavigate();
 
+  const updateCart = useCallback(
+    (next: Cart) => {
+      setCart(next);
+      setSharedCart(next);
+    },
+    [setSharedCart],
+  );
+
   useEffect(() => {
-    api.cart().then(setCart, () => undefined);
-  }, [setCart]);
+    api.cart().then(updateCart, () => undefined);
+  }, [updateCart]);
 
   if (!cart) return null;
 
@@ -51,7 +61,7 @@ export function CartPage() {
               </thead>
               <tbody>
                 {cart.items.map((line) => (
-                  <CartRow key={line.productId} line={line} onCartChange={setCart} />
+                  <CartRow key={line.productId} line={line} onCartChange={updateCart} onRemove={setCart} />
                 ))}
               </tbody>
             </table>
@@ -62,7 +72,7 @@ export function CartPage() {
         </div>
         <aside className="cols-side card" aria-label="Order summary">
           <h2 className="summary-title">Summary</h2>
-          <DiscountForm onCartChange={setCart} />
+          <DiscountForm onCartChange={updateCart} />
           <Totals totals={cart} />
           <div className="actions">
             <button className="btn btn-full" type="button" onClick={() => navigate('/checkout')}>Checkout</button>
