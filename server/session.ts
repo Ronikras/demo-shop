@@ -25,8 +25,8 @@ export class Sessions {
     private readonly config: SessionConfig,
   ) {}
 
-  start(res: Response, email: string): void {
-    const sessionId = randomUUID();
+  start(req: Request, res: Response, email: string): void {
+    const sessionId = readCookie(req, this.config.cookieName) ?? randomUUID();
     this.store.createSession(sessionId, email);
     res.cookie(this.config.cookieName, sessionId, {
       httpOnly: true,
@@ -35,10 +35,9 @@ export class Sessions {
     });
   }
 
-  end(req: Request, res: Response): void {
+  end(req: Request): void {
     const sessionId = readCookie(req, this.config.cookieName);
     if (sessionId) this.store.deleteSession(sessionId);
-    res.clearCookie(this.config.cookieName, { path: '/' });
   }
 
   userOf(req: Request): string | undefined {
@@ -48,9 +47,11 @@ export class Sessions {
 
   requireUser(): RequestHandler {
     return (req: Request, res: Response, next: NextFunction) => {
-      const email = this.userOf(req);
-      if (!email) return next(new HttpError(401, 'Not logged in'));
+      const sessionId = readCookie(req, this.config.cookieName);
+      const email = sessionId ? this.store.sessionUser(sessionId) : undefined;
+      if (!sessionId || !email) return next(new HttpError(401, 'Not logged in'));
       res.locals.email = email;
+      res.locals.sessionId = sessionId;
       next();
     };
   }
@@ -58,4 +59,8 @@ export class Sessions {
 
 export function currentUser(res: Response): string {
   return res.locals.email as string;
+}
+
+export function currentSession(res: Response): string {
+  return res.locals.sessionId as string;
 }
