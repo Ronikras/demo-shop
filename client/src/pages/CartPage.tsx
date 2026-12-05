@@ -57,7 +57,7 @@ export function CartPage() {
             </table>
           </div>
           <p className="continue">
-            <Link className="lnk" to={`/catalogue${catalogueSearch}`}>Continue shopping</Link>
+            <Link className="lnk" to="/catalogue">Continue shopping</Link>
           </p>
         </div>
         <aside className="cols-side card" aria-label="Order summary">
