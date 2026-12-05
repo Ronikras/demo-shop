@@ -8,6 +8,11 @@ export function formatCents(cents: number): string {
   return `${sign}${euros}.${rest} €`;
 }
 
+export function formatEuros(amount: number): string {
+  const [euros, cents = ''] = String(amount).split('.');
+  return `${euros}.${cents.padEnd(2, '0')} €`;
+}
+
 export function percentOf(cents: number, percent: number): number {
   return Math.round((cents * percent) / 100);
 }
