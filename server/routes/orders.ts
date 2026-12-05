@@ -18,7 +18,8 @@ export function orderRoutes(store: Store): Router {
     const cart = cartView(store.cartFor(email), store.products);
     if (cart.items.length === 0) throw new HttpError(400, 'Your cart is empty');
     const { itemCount: _itemCount, ...totals } = cart;
-    const order = store.saveOrder(email, { ...totals, shipping });
+    const totalCents = cart.items.reduce((sum, line) => sum + line.lineTotalCents, 0);
+    const order = store.saveOrder(email, { ...totals, totalCents, shipping });
     store.clearCart(email);
     res.status(201).json(order);
   });
