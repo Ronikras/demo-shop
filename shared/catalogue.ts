@@ -28,10 +28,10 @@ export function parseCatalogueQuery(read: ParamReader): CatalogueQuery {
 }
 
 export function filterProducts(products: readonly Product[], query: CatalogueQuery): Product[] {
-  const needle = query.search.trim().toLowerCase();
+  const needle = query.search.trim();
   const direction = query.sort === 'price-desc' ? -1 : 1;
   return products
     .filter((p) => query.category === null || p.category === query.category)
-    .filter((p) => p.name.toLowerCase().includes(needle))
+    .filter((p) => p.name.includes(needle))
     .sort((a, b) => direction * (a.priceCents - b.priceCents) || a.name.localeCompare(b.name, 'en'));
 }
